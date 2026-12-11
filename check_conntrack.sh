@@ -6,6 +6,39 @@ CRITICAL=90
 COUNT_FILE=/proc/sys/net/netfilter/nf_conntrack_count
 MAX_FILE=/proc/sys/net/netfilter/nf_conntrack_max
 
+# Thresholds are whole percentages, inclusive.
+while getopts ":w:c:h" opt; do
+    case "$opt" in
+        w) WARNING=$OPTARG ;;
+        c) CRITICAL=$OPTARG ;;
+        h)
+            echo "Usage: $0 [-w WARNING] [-c CRITICAL]"
+            echo "Defaults: -w 80 -c 90; require 0 <= WARNING < CRITICAL <= 100."
+            exit 0
+            ;;
+        :)
+            echo "CONNTRACK UNKNOWN - Option -$OPTARG requires a value"
+            exit 3
+            ;;
+        \?)
+            echo "CONNTRACK UNKNOWN - Unknown option -$OPTARG"
+            exit 3
+            ;;
+    esac
+done
+shift "$((OPTIND - 1))"
+
+if (( $# != 0 )); then
+    echo "CONNTRACK UNKNOWN - Unexpected positional arguments"
+    exit 3
+fi
+
+if [[ ! $WARNING =~ ^(0|[1-9][0-9]?|100)$ || ! $CRITICAL =~ ^(0|[1-9][0-9]?|100)$ ]] ||
+   (( WARNING >= CRITICAL )); then
+    echo "CONNTRACK UNKNOWN - Thresholds must be integers: 0 <= WARNING < CRITICAL <= 100"
+    exit 3
+fi
+
 if ! read -r count 2>/dev/null < "$COUNT_FILE" ||
    ! read -r max 2>/dev/null < "$MAX_FILE"; then
     echo "CONNTRACK UNKNOWN - Cannot read conntrack counters"
