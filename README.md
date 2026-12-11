@@ -38,12 +38,21 @@ sudo -u nagios cat /proc/sys/net/netfilter/nf_conntrack_max
 
 If the counters are absent, check whether Netfilter connection tracking is enabled. If needed, an administrator can load the module with `sudo modprobe nf_conntrack`. If permission is denied, inspect the NRPE service's security restrictions (for example AppArmor or systemd sandboxing). Ensure NRPE runs in the router's network namespace. Do not make the sysctl files writable or grant Nagios root privileges.
 
+### Command-line options
+
+```bash
+/usr/lib/nagios/plugins/check_conntrack -w 70 -c 85
+/usr/lib/nagios/plugins/check_conntrack -h
+```
+
+Both options are optional. The defaults are `-w 80 -c 90`. Use whole percentages from 0 to 100, with warning strictly lower than critical. Invalid arguments return UNKNOWN (exit code 3).
+
 ### NRPE configuration
 
 Add to `/etc/nagios/nrpe.cfg` or an included configuration file:
 
 ```ini
-command[check_conntrack]=/usr/lib/nagios/plugins/check_conntrack
+command[check_conntrack]=/usr/lib/nagios/plugins/check_conntrack -w 80 -c 90
 ```
 
 Restart NRPE:
@@ -73,6 +82,8 @@ Replace `router` with your Nagios host name and reload Nagios after validating t
 
 ### Status and performance data
 
+With the default thresholds:
+
 | Utilization | Status | Exit code |
 |---|---|---:|
 | Below 80% | OK | 0 |
@@ -80,7 +91,7 @@ Replace `router` with your Nagios host name and reload Nagios after validating t
 | 90% or above | CRITICAL | 2 |
 | Missing, unreadable or invalid counters | UNKNOWN | 3 |
 
-The thresholds are inclusive and defined by `WARNING` and `CRITICAL` at the top of the script.
+The thresholds are inclusive. Performance data reflects the effective threshold values supplied on the command line.
 
 Example output:
 
@@ -126,12 +137,21 @@ sudo -u nagios cat /proc/sys/net/netfilter/nf_conntrack_max
 
 Ако броячите липсват, проверете дали Netfilter conntrack е активиран. При необходимост администратор може да зареди модула с `sudo modprobe nf_conntrack`. При отказан достъп проверете ограниченията на NRPE (например AppArmor или systemd sandboxing). NRPE трябва да работи в мрежовото пространство (network namespace) на рутера. Не променяйте правата на sysctl файловете за запис и не давайте root права на Nagios.
 
+### Аргументи на командния ред
+
+```bash
+/usr/lib/nagios/plugins/check_conntrack -w 70 -c 85
+/usr/lib/nagios/plugins/check_conntrack -h
+```
+
+Двата аргумента са незадължителни. Стойностите по подразбиране са `-w 80 -c 90`. Допускат се цели проценти от 0 до 100, като прагът за WARNING трябва да е строго по-нисък от CRITICAL. При невалидни аргументи се връща UNKNOWN (код 3).
+
 ### Конфигуриране на NRPE
 
 Добавете в `/etc/nagios/nrpe.cfg` или включен конфигурационен файл:
 
 ```ini
-command[check_conntrack]=/usr/lib/nagios/plugins/check_conntrack
+command[check_conntrack]=/usr/lib/nagios/plugins/check_conntrack -w 80 -c 90
 ```
 
 Рестартирайте NRPE:
@@ -161,6 +181,8 @@ define service {
 
 ### Статуси и данни за графики
 
+При праговете по подразбиране:
+
 | Запълване | Статус | Код |
 |---|---|---:|
 | Под 80% | OK | 0 |
@@ -168,7 +190,7 @@ define service {
 | 90% и повече | CRITICAL | 2 |
 | Липсващи, недостъпни или невалидни броячи | UNKNOWN | 3 |
 
-Праговете включват граничните стойности и се задават чрез `WARNING` и `CRITICAL` в началото на скрипта.
+Праговете включват граничните стойности. В данните за графики се използват действителните прагове, зададени чрез аргументите.
 
 Примерен резултат:
 
